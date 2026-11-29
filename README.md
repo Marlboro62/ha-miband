@@ -29,6 +29,15 @@
 
 # Mi Band 7 pour Home Assistant
 
+[![Release](https://img.shields.io/github/v/release/Marlboro62/ha-miband)](https://github.com/Marlboro62/ha-miband/releases)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
+[![Marketplace Default](https://img.shields.io/badge/Marketplace-Default-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
+[![Licence](https://img.shields.io/github/license/Marlboro62/ha-miband)](LICENSE)
+[![Home Assistant 2025.2+](https://img.shields.io/badge/Home%20Assistant-2025.2%2B-41BDF5.svg)](https://www.home-assistant.io/)
+
+[![CI](https://img.shields.io/github/actions/workflow/status/Marlboro62/ha-miband/validate.yml?branch=main&label=CI)](https://github.com/Marlboro62/ha-miband/actions/workflows/validate.yml)
+[![Activité des commits](https://img.shields.io/github/commit-activity/y/Marlboro62/ha-miband)](https://github.com/Marlboro62/ha-miband/commits/main)
+
 Intégration Home Assistant qui récupère les données du **Xiaomi Mi Band 7** **directement en Bluetooth**, sans passer par le cloud : batterie, pas, distance, calories, fréquence cardiaque et sommeil. Elle fonctionne avec l'adaptateur Bluetooth de Home Assistant **ou les proxys Bluetooth ESPHome**.
 
 ## Ce que vous obtenez
