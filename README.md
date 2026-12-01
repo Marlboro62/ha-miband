@@ -124,4 +124,4 @@ La connexion au compte Zepp (`zepp_cloud.py`) est adaptée de [huami-token](http
 
 Le protocole Bluetooth Zepp OS est documenté grâce au travail du projet [Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge) (AGPL-3.0) ; la récupération de clé reprend la séquence de [huami-token](https://codeberg.org/argrento/huami-token) (MIT). Projet sans lien avec Xiaomi, Zepp Health ou Amazfit.
 
-Licence : [GNU AGPL-3.0](LICENSE).
+Licence : [GNU AGPL-3.0](LICENSE) © 2026 Marlboro62.
