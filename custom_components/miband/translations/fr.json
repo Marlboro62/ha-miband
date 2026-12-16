@@ -60,10 +60,12 @@
       "init": {
         "title": "Options du Mi Band",
         "data": {
+          "connect_sync": "Synchroniser en se connectant au bracelet",
           "scan_interval": "Intervalle de synchronisation (minutes)",
           "set_time": "Mettre le bracelet à l'heure de Home Assistant"
         },
         "data_description": {
+          "connect_sync": "Désactivé, Home Assistant ne se connecte plus au bracelet : il lit seulement la fréquence cardiaque dans ses annonces Bluetooth (bracelet visible), et le bracelet peut rester connecté au téléphone (Gadgetbridge, Zepp Life). Pas, sommeil et batterie ne sont alors plus mis à jour, sauf avec le bouton Synchroniser maintenant.",
           "scan_interval": "Chaque synchronisation se connecte au bracelet puis se déconnecte. Un intervalle court use un peu plus la batterie du bracelet.",
           "set_time": "Utile puisque le téléphone ne synchronise plus l'heure du bracelet."
         }
@@ -84,6 +86,13 @@
         "state_attributes": {
           "measured_at": {
             "name": "Mesurée à"
+          },
+          "source": {
+            "name": "Source",
+            "state": {
+              "advertisement": "Annonce Bluetooth (en direct)",
+              "sync": "Synchronisation"
+            }
           }
         }
       },

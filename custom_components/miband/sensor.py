@@ -83,8 +83,13 @@ SENSORS: tuple[MiBandSensorDescription, ...] = (
         translation_key="heart_rate",
         native_unit_of_measurement=BPM,
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=_hr("last"),
-        attrs_fn=lambda d: {"measured_at": _iso(d.heart_rate.last_time)} if d.heart_rate else None,
+        # annonce Bluetooth récente (en direct), sinon dernière mesure de la synchro
+        value_fn=lambda d: d.current_heart_rate()[0],
+        attrs_fn=lambda d: (
+            {"measured_at": _iso(d.current_heart_rate()[1]), "source": d.current_heart_rate()[2]}
+            if d.current_heart_rate()[0] is not None
+            else None
+        ),
     ),
     MiBandSensorDescription(
         key="heart_rate_min",

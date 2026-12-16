@@ -60,10 +60,12 @@
       "init": {
         "title": "Opcije za Mi Band",
         "data": {
+          "connect_sync": "Sync by connecting to the band",
           "scan_interval": "Interval sinhronizacije (minuti)",
           "set_time": "Postavi vreme narukvice na vreme Home Assistant-a"
         },
         "data_description": {
+          "connect_sync": "When off, Home Assistant no longer connects to the band: it only reads the heart rate from its Bluetooth advertisements (band set to visible), so the band can stay connected to the phone (Gadgetbridge, Zepp Life). Steps, sleep and battery are then no longer updated, except with the Sync now button.",
           "scan_interval": "Svaka sinhronizacija se povezuje sa narukvicom, a zatim prekida vezu. Kraći interval troši malo više baterije narukvice.",
           "set_time": "Korisno jer telefon više ne sinhronizuje sat narukvice."
         }
@@ -84,6 +86,13 @@
         "state_attributes": {
           "measured_at": {
             "name": "Izmereno u"
+          },
+          "source": {
+            "name": "Source",
+            "state": {
+              "advertisement": "Bluetooth advertisement (live)",
+              "sync": "Sync"
+            }
           }
         }
       },
