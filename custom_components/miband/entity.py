@@ -33,4 +33,9 @@ class MiBandEntity(CoordinatorEntity[MiBandCoordinator]):
 
     @property
     def available(self) -> bool:
-        return self.coordinator.data is not None
+        """Disponible avec des données ; sans synchro par connexion, seules les valeurs encore tenues à jour
+        (fréquence cardiaque des annonces, dernière synchro) le restent : les autres seraient figées."""
+        if self.coordinator.data is None:
+            return False
+        description = getattr(self, "entity_description", None)
+        return self.coordinator.connect_enabled or getattr(description, "passive", False)

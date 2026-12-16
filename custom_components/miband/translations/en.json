@@ -24,7 +24,8 @@
         "description": "The band only accepts connections that know its pairing key. It can be fetched automatically from the Zepp account, or entered by hand.",
         "menu_options": {
           "zepp": "Fetch the key with my Zepp account",
-          "manual_key": "Enter the key by hand"
+          "manual_key": "Enter the key by hand",
+          "advert_only": "No key: heart rate only (band stays on the phone)"
         }
       },
       "zepp": {
@@ -41,6 +42,10 @@
         "data": {
           "auth_key": "Authentication key"
         }
+      },
+      "advert_only": {
+        "title": "Advertisements only",
+        "description": "The band {address} stays connected to the phone (Gadgetbridge, Zepp Life): Home Assistant never connects to it and only reads its heart rate from its Bluetooth advertisements. Set the band to visible.\n\nSteps, sleep and battery will not be tracked. To get them later, turn on sync by connection in the options: Home Assistant will then ask for the key."
       }
     },
     "error": {

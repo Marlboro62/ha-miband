@@ -24,7 +24,8 @@
         "description": "Le bracelet n'accepte que les connexions qui connaissent sa clé d'appairage. Elle peut être récupérée automatiquement depuis le compte Zepp, ou saisie à la main.",
         "menu_options": {
           "zepp": "Récupérer la clé avec mon compte Zepp",
-          "manual_key": "Saisir la clé à la main"
+          "manual_key": "Saisir la clé à la main",
+          "advert_only": "Sans clé : fréquence cardiaque seulement (bracelet resté sur le téléphone)"
         }
       },
       "zepp": {
@@ -41,6 +42,10 @@
         "data": {
           "auth_key": "Clé d'authentification"
         }
+      },
+      "advert_only": {
+        "title": "Annonces seulement",
+        "description": "Le bracelet {address} reste connecté au téléphone (Gadgetbridge, Zepp Life) : Home Assistant ne s'y connecte jamais et lit seulement sa fréquence cardiaque dans ses annonces Bluetooth. Réglez le bracelet sur visible.\n\nPas, sommeil et batterie ne seront pas suivis. Pour les avoir plus tard, activez la synchro par connexion dans les options : Home Assistant demandera alors la clé."
       }
     },
     "error": {

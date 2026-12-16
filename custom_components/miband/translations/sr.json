@@ -24,7 +24,8 @@
         "description": "Наруквица прихвата само везе које знају њен кључ за упаривање. Може се преузети аутоматски са Zepp налога или унети ручно.",
         "menu_options": {
           "zepp": "Преузми кључ путем мог Zepp налога",
-          "manual_key": "Унеси кључ ручно"
+          "manual_key": "Унеси кључ ручно",
+          "advert_only": "No key: heart rate only (band stays on the phone)"
         }
       },
       "zepp": {
@@ -41,6 +42,10 @@
         "data": {
           "auth_key": "Кључ за аутентификацију"
         }
+      },
+      "advert_only": {
+        "title": "Advertisements only",
+        "description": "The band {address} stays connected to the phone (Gadgetbridge, Zepp Life): Home Assistant never connects to it and only reads its heart rate from its Bluetooth advertisements. Set the band to visible.\n\nSteps, sleep and battery will not be tracked. To get them later, turn on sync by connection in the options: Home Assistant will then ask for the key."
       }
     },
     "error": {
