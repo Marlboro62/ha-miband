@@ -12,8 +12,14 @@ from typing import TYPE_CHECKING, Any
 from bleak.exc import BleakError
 from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
 from homeassistant.components import bluetooth
+from homeassistant.components.bluetooth import (
+    BluetoothCallbackMatcher,
+    BluetoothChange,
+    BluetoothScanningMode,
+    BluetoothServiceInfoBleak,
+)
 from homeassistant.const import CONF_ADDRESS
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.storage import Store
@@ -22,16 +28,21 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_AUTH_KEY,
+    CONF_CONNECT_SYNC,
     CONF_SCAN_INTERVAL,
     CONF_SET_TIME,
+    DEFAULT_CONNECT_SYNC,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_SET_TIME,
     DOMAIN,
     FIRST_SYNC_DEPTH,
     HISTORY_KEEP,
+    LIVE_HR_MAX_AGE,
+    LIVE_HR_REFRESH,
     SAVE_DELAY,
     STORAGE_VERSION,
 )
+from .protocol.advert import parse_advertised_heart_rate
 from .protocol.client import MiBandAuthError, MiBandClient, MiBandError, parse_auth_key
 from .protocol.parsers import (
     ActivitySample,
@@ -74,22 +85,39 @@ class MiBandData:
     sleep: SleepSummary | None = None
     asleep: bool | None = None
     worn: bool | None = None
+    # fréquence cardiaque du moment, lue dans les annonces Bluetooth (sans connexion)
+    live_heart_rate: int | None = None
+    live_heart_rate_time: datetime | None = None
+
+    def current_heart_rate(self) -> tuple[int | None, datetime | None, str | None]:
+        """Fréquence cardiaque la plus récente : annonce Bluetooth récente, sinon dernière mesure de la synchro."""
+        live_time = self.live_heart_rate_time
+        if self.live_heart_rate is not None and live_time and dt_util.utcnow() - live_time < LIVE_HR_MAX_AGE:
+            return self.live_heart_rate, live_time, "advertisement"
+        if self.heart_rate is not None and self.heart_rate.last is not None:
+            return self.heart_rate.last, self.heart_rate.last_time, "sync"
+        return None, None, None
 
 
 class MiBandCoordinator(DataUpdateCoordinator[MiBandData]):
-    """Se connecte au bracelet à intervalle régulier, puis se déconnecte."""
+    """Écoute les annonces du bracelet (fréquence cardiaque) et, si l'option est active, s'y connecte
+    à intervalle régulier puis se déconnecte (pas, sommeil, batterie…)."""
 
     config_entry: ConfigEntry
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         minutes = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+        connect = entry.options.get(CONF_CONNECT_SYNC, DEFAULT_CONNECT_SYNC)
         super().__init__(
             hass,
             _LOGGER,
             config_entry=entry,
             name=f"{DOMAIN} {entry.data[CONF_ADDRESS]}",
-            update_interval=timedelta(minutes=minutes),
+            # sans synchro par connexion : pas de mise à jour planifiée, seules les annonces arrivent
+            update_interval=timedelta(minutes=minutes) if connect else None,
         )
+        self._connect: bool = connect
+        self._force = False
         self.address: str = entry.data[CONF_ADDRESS]
         self._auth_key = parse_auth_key(entry.data[CONF_AUTH_KEY])
         self._store: Store[dict[str, Any]] = Store(
@@ -105,6 +133,36 @@ class MiBandCoordinator(DataUpdateCoordinator[MiBandData]):
     @property
     def samples(self) -> dict[int, ActivitySample]:
         return self._samples
+
+    # ------------------------------------------------------ annonces Bluetooth
+
+    @callback
+    def async_start_passive(self) -> CALLBACK_TYPE:
+        """Écoute les annonces du bracelet, sans connexion ; renvoie de quoi arrêter l'écoute."""
+        return bluetooth.async_register_callback(
+            self.hass,
+            self._async_advertisement,
+            BluetoothCallbackMatcher(address=self.address, connectable=False),
+            BluetoothScanningMode.PASSIVE,
+        )
+
+    @callback
+    def _async_advertisement(self, info: BluetoothServiceInfoBleak, change: BluetoothChange) -> None:
+        """Annonce reçue : fréquence cardiaque du moment, si le bracelet la donne."""
+        bpm = parse_advertised_heart_rate(info.manufacturer_data)
+        if bpm is None:
+            return
+        state = self._state
+        now = dt_util.utcnow()
+        last = state.live_heart_rate_time
+        # Plusieurs annonces par seconde, souvent identiques : on n'écrit qu'un changement, ou une fois par minute
+        if bpm == state.live_heart_rate and last is not None and now - last < LIVE_HR_REFRESH:
+            return
+        state.live_heart_rate = bpm
+        state.live_heart_rate_time = now
+        # Pas async_set_updated_data : il repousserait sans fin la synchro par connexion planifiée
+        self.data = state
+        self.async_update_listeners()
 
     # ---------------------------------------------------------------- persistance
 
@@ -150,6 +208,9 @@ class MiBandCoordinator(DataUpdateCoordinator[MiBandData]):
     # ------------------------------------------------------------------ synchro
 
     async def _async_update_data(self) -> MiBandData:
+        # Synchro par connexion désactivée : rien à faire, sauf demande à la main (bouton)
+        if not self._connect and not self._force:
+            return self._state
         # Échecs récents : attendre le moment prévu avant de solliciter de nouveau le proxy
         if self._next_attempt is not None and dt_util.utcnow() < self._next_attempt:
             raise UpdateFailed(
@@ -191,7 +252,11 @@ class MiBandCoordinator(DataUpdateCoordinator[MiBandData]):
     async def async_sync_now(self) -> None:
         """Synchro demandée à la main (bouton) : sans attendre la fin de l'espacement après un échec."""
         self._next_attempt = None
-        await self.async_request_refresh()
+        self._force = True
+        try:
+            await self.async_refresh()
+        finally:
+            self._force = False
 
     def _record_failure(self) -> None:
         """Échec : la prochaine tentative est repoussée de plus en plus (jusqu'à MAX_BACKOFF)."""

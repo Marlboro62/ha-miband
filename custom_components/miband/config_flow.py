@@ -31,10 +31,12 @@ from homeassistant.helpers.selector import (
 
 from .const import (
     CONF_AUTH_KEY,
+    CONF_CONNECT_SYNC,
     CONF_EMAIL,
     CONF_PASSWORD,
     CONF_SCAN_INTERVAL,
     CONF_SET_TIME,
+    DEFAULT_CONNECT_SYNC,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_SET_TIME,
     DOMAIN,
@@ -252,6 +254,9 @@ class MiBandOptionsFlow(OptionsFlow):
             step_id="init",
             data_schema=vol.Schema(
                 {
+                    vol.Required(
+                        CONF_CONNECT_SYNC, default=options.get(CONF_CONNECT_SYNC, DEFAULT_CONNECT_SYNC)
+                    ): bool,
                     vol.Required(
                         CONF_SCAN_INTERVAL,
                         default=options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),

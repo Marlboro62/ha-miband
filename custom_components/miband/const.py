@@ -13,11 +13,19 @@ CONF_SCAN_INTERVAL = "scan_interval"
 CONF_SET_TIME = "set_time"
 CONF_EMAIL = "email"
 CONF_PASSWORD = "password"
+CONF_CONNECT_SYNC = "connect_sync"
 
 DEFAULT_SCAN_INTERVAL = 10  # minutes
 MIN_SCAN_INTERVAL = 5
 MAX_SCAN_INTERVAL = 180
 DEFAULT_SET_TIME = True
+# Synchro par connexion (pas, sommeil, batterie…). Désactivée, seules les annonces Bluetooth sont écoutées :
+# le bracelet peut rester connecté au téléphone (Gadgetbridge, Zepp Life).
+DEFAULT_CONNECT_SYNC = True
+
+# Fréquence cardiaque lue dans les annonces Bluetooth du bracelet (sans connexion)
+LIVE_HR_MAX_AGE = timedelta(minutes=5)  # au-delà, la dernière mesure de la synchro reprend la main
+LIVE_HR_REFRESH = timedelta(minutes=1)  # même valeur : « mesurée à » rafraîchi au plus une fois par minute
 
 # Historique minute conservé localement (sommeil, statistiques FC)
 HISTORY_KEEP = timedelta(hours=48)

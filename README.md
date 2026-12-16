@@ -46,7 +46,7 @@ Intégration Home Assistant qui récupère les données du **Xiaomi Mi Band 7** 
 |---|---|
 | Batterie, En charge | Niveau en % et état de charge |
 | Pas, Distance, Calories | Totaux du jour, remis à zéro par le bracelet à minuit |
-| Fréquence cardiaque | Dernière mesure (attribut `measured_at`), minimum, maximum et moyenne du jour |
+| Fréquence cardiaque | **En direct** avec un bracelet visible (lue dans ses annonces Bluetooth), sinon dernière mesure de la synchro ; attributs `measured_at` et `source` (`advertisement` ou `sync`) ; minimum, maximum et moyenne du jour |
 | Sommeil total, profond, léger, paradoxal, éveil nocturne | Dernière nuit détectée |
 | Endormissement, Réveil | Heures de début et de fin de la dernière nuit |
 | Endormi, Porté | État au moment de la dernière synchronisation |
@@ -54,6 +54,12 @@ Intégration Home Assistant qui récupère les données du **Xiaomi Mi Band 7** 
 | Synchroniser maintenant | Bouton pour forcer une synchronisation |
 
 La fréquence cardiaque provient de la **mesure automatique toute la journée** du bracelet : activez la surveillance de la fréquence cardiaque dans les réglages santé du bracelet dans Zepp Life, avec l'intervalle le plus court possible, **avant** de couper Zepp Life.
+
+## Fréquence cardiaque en direct, bracelet resté sur le téléphone
+
+Réglé sur **visible** (réglages du bracelet), le bracelet glisse sa fréquence cardiaque du moment dans ses annonces Bluetooth. L'intégration les **écoute sans se connecter**, par l'adaptateur de Home Assistant ou les proxys ESPHome (même en mode passif) : le bracelet peut rester connecté au téléphone (Gadgetbridge, Zepp Life), et la fréquence cardiaque suit en quelques secondes.
+
+Pour ne garder que cela, désactivez l'option **Synchroniser en se connectant au bracelet** : Home Assistant ne se connecte plus au bracelet, et pas, sommeil et batterie ne sont plus mis à jour (sauf avec le bouton **Synchroniser maintenant**). Choisissez dans le bracelet une mesure de la fréquence cardiaque la plus fréquente possible.
 
 ## Avant de commencer : les contraintes
 
@@ -91,6 +97,7 @@ Si la clé devient invalide (bracelet réappairé), Home Assistant propose de la
 
 | Option | Par défaut | Rôle |
 |---|---|---|
+| Synchroniser en se connectant au bracelet | Oui | Désactivée : fréquence cardiaque seule, lue dans les annonces ; le bracelet reste au téléphone |
 | Intervalle de synchronisation | 10 min | Délai entre deux connexions (5 à 180 min) |
 | Mettre le bracelet à l'heure | Oui | Le téléphone ne le fait plus, Home Assistant s'en charge |
 
