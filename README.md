@@ -59,7 +59,9 @@ La fréquence cardiaque provient de la **mesure automatique toute la journée** 
 
 Réglé sur **visible** (réglages du bracelet), le bracelet glisse sa fréquence cardiaque du moment dans ses annonces Bluetooth. L'intégration les **écoute sans se connecter**, par l'adaptateur de Home Assistant ou les proxys ESPHome (même en mode passif) : le bracelet peut rester connecté au téléphone (Gadgetbridge, Zepp Life), et la fréquence cardiaque suit en quelques secondes.
 
-Pour ne garder que cela, désactivez l'option **Synchroniser en se connectant au bracelet** : Home Assistant ne se connecte plus au bracelet, et pas, sommeil et batterie ne sont plus mis à jour (sauf avec le bouton **Synchroniser maintenant**). Choisissez dans le bracelet une mesure de la fréquence cardiaque la plus fréquente possible.
+Pour ne garder que cela, désactivez l'option **Synchroniser en se connectant au bracelet** : Home Assistant ne se connecte plus au bracelet. Pas, sommeil, batterie et le bouton **Synchroniser maintenant** deviennent alors indisponibles (ils resteraient figés) ; la fréquence cardiaque et la dernière synchronisation restent.
+
+Pas de clé ? À l'ajout du bracelet, choisissez **Sans clé : fréquence cardiaque seulement**. La clé ne sera demandée que si vous activez plus tard la synchro par connexion. Choisissez dans le bracelet une mesure de la fréquence cardiaque la plus fréquente possible.
 
 ## Avant de commencer : les contraintes
 

@@ -23,7 +23,8 @@ class MiBandSyncButton(MiBandEntity, ButtonEntity):
 
     @property
     def available(self) -> bool:
-        return True
+        # grisé sans synchro par connexion : le bracelet est au téléphone, la connexion échouerait
+        return self.coordinator.connect_enabled
 
     async def async_press(self) -> None:
         await self.coordinator.async_sync_now()

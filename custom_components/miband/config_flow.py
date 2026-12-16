@@ -159,7 +159,24 @@ class MiBandConfigFlow(ConfigFlow, domain=DOMAIN):
     # ----------------------------------------------------------------------- clé
 
     async def async_step_key(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="key", menu_options=["zepp", "manual_key"])
+        # Nouvelle clé demandée (reauth) : seulement les moyens d'en donner une
+        if self.source == "reauth":
+            return self.async_show_menu(step_id="key", menu_options=["zepp", "manual_key"])
+        return self.async_show_menu(step_id="key", menu_options=["zepp", "manual_key", "advert_only"])
+
+    async def async_step_advert_only(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Sans clé : fréquence cardiaque lue dans les annonces Bluetooth, jamais de connexion au bracelet."""
+        if user_input is not None:
+            return self.async_create_entry(
+                title=self._name or "Mi Band 7",
+                data={CONF_ADDRESS: self._address, CONF_AUTH_KEY: ""},
+                options={CONF_CONNECT_SYNC: False},
+            )
+        return self.async_show_form(
+            step_id="advert_only", description_placeholders={"address": self._address or ""}
+        )
 
     async def async_step_manual_key(
         self, user_input: dict[str, Any] | None = None

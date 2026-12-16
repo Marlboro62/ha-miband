@@ -28,6 +28,8 @@ BPM = "bpm"
 class MiBandSensorDescription(SensorEntityDescription):
     value_fn: Callable[[MiBandData], Any]
     attrs_fn: Callable[[MiBandData], dict[str, Any] | None] = lambda _d: None
+    # tenu à jour sans connexion au bracelet (annonces Bluetooth) : reste disponible sans synchro par connexion
+    passive: bool = False
 
 
 def _hr(attr: str) -> Callable[[MiBandData], Any]:
@@ -83,6 +85,7 @@ SENSORS: tuple[MiBandSensorDescription, ...] = (
         translation_key="heart_rate",
         native_unit_of_measurement=BPM,
         state_class=SensorStateClass.MEASUREMENT,
+        passive=True,
         # annonce Bluetooth récente (en direct), sinon dernière mesure de la synchro
         value_fn=lambda d: d.current_heart_rate()[0],
         attrs_fn=lambda d: (
@@ -131,6 +134,7 @@ SENSORS: tuple[MiBandSensorDescription, ...] = (
         translation_key="last_sync",
         device_class=SensorDeviceClass.TIMESTAMP,
         entity_category=EntityCategory.DIAGNOSTIC,
+        passive=True,
         value_fn=lambda d: d.last_sync,
     ),
 )

@@ -119,7 +119,9 @@ class MiBandCoordinator(DataUpdateCoordinator[MiBandData]):
         self._connect: bool = connect
         self._force = False
         self.address: str = entry.data[CONF_ADDRESS]
-        self._auth_key = parse_auth_key(entry.data[CONF_AUTH_KEY])
+        # Ajouté « annonces seulement » : pas de clé, donc jamais de connexion au bracelet
+        key = entry.data.get(CONF_AUTH_KEY) or ""
+        self._auth_key: bytes | None = parse_auth_key(key) if key else None
         self._store: Store[dict[str, Any]] = Store(
             hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}"
         )
@@ -133,6 +135,11 @@ class MiBandCoordinator(DataUpdateCoordinator[MiBandData]):
     @property
     def samples(self) -> dict[int, ActivitySample]:
         return self._samples
+
+    @property
+    def connect_enabled(self) -> bool:
+        """Synchro par connexion possible : option active et clé connue."""
+        return self._connect and self._auth_key is not None
 
     # ------------------------------------------------------ annonces Bluetooth
 
@@ -211,6 +218,11 @@ class MiBandCoordinator(DataUpdateCoordinator[MiBandData]):
         # Synchro par connexion désactivée : rien à faire, sauf demande à la main (bouton)
         if not self._connect and not self._force:
             return self._state
+        if self._auth_key is None:
+            if self._connect:
+                # synchro par connexion activée sans clé : Home Assistant propose de la saisir
+                raise ConfigEntryAuthFailed("Clé d'authentification nécessaire pour se connecter au bracelet")
+            raise UpdateFailed("Bracelet ajouté sans clé : seule la fréquence cardiaque des annonces est lue")
         # Échecs récents : attendre le moment prévu avant de solliciter de nouveau le proxy
         if self._next_attempt is not None and dt_util.utcnow() < self._next_attempt:
             raise UpdateFailed(
