@@ -30,7 +30,6 @@
 # Mi Band 7 pour Home Assistant
 
 [![Release](https://img.shields.io/github/v/release/Marlboro62/ha-miband)](https://github.com/Marlboro62/ha-miband/releases)
-[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace-Default-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![Licence](https://img.shields.io/github/license/Marlboro62/ha-miband)](LICENSE)
 [![Home Assistant 2025.2+](https://img.shields.io/badge/Home%20Assistant-2025.2%2B-41BDF5.svg)](https://www.home-assistant.io/)
@@ -71,14 +70,12 @@ Pas de clé ? À l'ajout du bracelet, choisissez **Sans clé : fréquence cardia
 
 ## Installation
 
-### Avec HACS
+### Avec le Marketplace
 
-[![Ouvrir dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Marlboro62&repository=ha-miband&category=integration)
+[![Ouvrir dans Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Marlboro62&repository=ha-miband&category=integration)
 
-1. Dans HACS, cherchez **Mi Band 7** et installez-la (ou utilisez le bouton ci-dessus).
+1. Dans le **Marketplace** de Home Assistant (appelé HACS avant la version 2026.11), cherchez **Mi Band 7** et installez-la (ou utilisez le bouton ci-dessus).
 2. Redémarrez Home Assistant.
-
-Si l'intégration n'apparaît pas encore dans la recherche : HACS → menu ⋮ → **Dépôts personnalisés** → `https://github.com/Marlboro62/ha-miband`, catégorie **Intégration**.
 
 ### Manuelle
 
